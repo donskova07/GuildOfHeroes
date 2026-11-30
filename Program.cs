@@ -20,26 +20,50 @@ Console.WriteLine($">>> {guild.Name}: участников {guild.MemberCount} <
 Console.WriteLine();
 
 QuestBoard board = new QuestBoard(guild);
+board.AddQuest(new Quest(101, "Вернуть поплавок", 100, 30));
+board.TryAssign(101, "Сергей");
+board.TryComplete(101);
 
-Quest floatQuest = new Quest(101, "Вернуть поплавок", 100, 30);
-Console.WriteLine($"Поручение добавлено: {board.AddQuest(floatQuest)}");
-Console.WriteLine($">>> №{floatQuest.Id}: {floatQuest.Title} <<<");
+board.AddQuest(new Quest(102, "Проверить нижнюю площадку", 100, 10));
+board.AddQuest(new Quest(103, "Снять мерки для насоса больницы", 100, 20));
+board.AddQuest(new Quest(104, "Обследовать ответвление", 100, 15));
 
-Console.WriteLine($"Назначение Сергея: {board.TryAssign(101, " сЕрГеЙ ")}");
-Hero? assigned = floatQuest.AssignedHero;
-if (assigned != null) {
-    Console.WriteLine($"Исполнитель: {assigned.Name}");
-}
-Console.WriteLine($"Опыт после назначения: {sergey.Experience}");
 
-Console.WriteLine($"Завершение: {board.TryComplete(101)}");
-Console.WriteLine($"Опыт после завершения: {sergey.Experience}");
-Console.WriteLine($"Повторное завершение: {board.TryComplete(101)}");
-Console.WriteLine($"Опыт после повтора: {sergey.Experience}");
+Console.WriteLine($"Сергей на №102: {board.TryAssign(102, "Сергей")}");
+Console.WriteLine($"Сергей на №103: {board.TryAssign(103, "Сергей")}");
+Console.WriteLine($"Отмена №102: {board.TryCancel(102)}");
+Console.WriteLine($"Сергей на №103: {board.TryAssign(103, "Сергей")}");
+Console.WriteLine($"Завершение №103: {board.TryComplete(103)}");
+Console.WriteLine($"Ярослав на №104: {board.TryAssign(104, "Ярослав")}");
+Console.WriteLine($"Удалить Сергея: {board.TryRemoveMember("Сергей")}");
 
 Console.WriteLine();
-Console.WriteLine(floatQuest.GetInfo());
+List<Quest> quests = board.GetQuests();
+foreach (Quest quest in quests) {
+    Console.WriteLine(quest.GetInfo());
+}
+Console.WriteLine($"Открыто: {board.CountByStatus(QuestStatus.Open)}, " +
+    $"назначено: {board.CountByStatus(QuestStatus.Assigned)}, " +
+    $"выполнено: {board.CountByStatus(QuestStatus.Completed)}, " +
+    $"отменено: {board.CountByStatus(QuestStatus.Cancelled)}");
+
+Quest? yaroslavNow = board.FindActiveQuest("Ярослав");
+if (yaroslavNow != null) {
+    Console.WriteLine($"Ярослав сейчас: №{yaroslavNow.Id} «{yaroslavNow.Title}»");
+} else {
+    Console.WriteLine("Ярослав сейчас: свободен");
+}
+
+Quest? sergeyNow = board.FindActiveQuest("Сергей");
+if (sergeyNow != null) {
+    Console.WriteLine($"Сергей сейчас: №{sergeyNow.Id} «{sergeyNow.Title}»");
+} else {
+    Console.WriteLine("Сергей сейчас: свободен");
+}
+
+Console.WriteLine();
 Console.WriteLine(sergey.GetInfo());
+
 
 
 
