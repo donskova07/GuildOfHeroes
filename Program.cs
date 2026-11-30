@@ -151,23 +151,47 @@ foreach (Game game in library.GetGames()) {
 Console.WriteLine();
 Console.WriteLine(">>> игровая сессия <<<");
 
-PlaySession playthrough = new PlaySession(501, "Прохождение The Witcher 3", 9.0, 120);
-Console.WriteLine($"№{playthrough.Id}: {playthrough.Title}");
+SessionBoard sessionBoard = new SessionBoard(library);
 
-Console.WriteLine($"старт на Cyberpunk 2077 (рейтинг {cyberpunk.Rating}): {playthrough.TryStart(cyberpunk)}");
-Console.WriteLine(playthrough.GetInfo());
+sessionBoard.AddSession(new PlaySession(501, "вечер с Witcher 3", 9.0, 20));
+sessionBoard.AddSession(new PlaySession(502, "спокойный вечер", 8.0, 10));
+sessionBoard.AddSession(new PlaySession(503, "хардкор вечер", 9.0, 15));
 
-Console.WriteLine($"старт на Witcher 3 (рейтинг {witcher.Rating}): {playthrough.TryStart(witcher)}");
-Console.WriteLine($"часы в Witcher 3 до завершения: {witcher.PlayHours}");
+Console.WriteLine($"старт №501 (The Witcher 3): {sessionBoard.TryStart(501, "The Witcher 3")}");
+Console.WriteLine($"старт №502 (The Witcher 3 занята): {sessionBoard.TryStart(502, "The Witcher 3")}");
+Console.WriteLine($"отмена №501: {sessionBoard.TryCancel(501)}");
+Console.WriteLine($"старт №502 после отмены: {sessionBoard.TryStart(502, "The Witcher 3")}");
+Console.WriteLine($"старт №503 (Cyberpunk 2077, рейтинг мал): {sessionBoard.TryStart(503, "Cyberpunk 2077")}");
+Console.WriteLine($"старт №503 (Minecraft): {sessionBoard.TryStart(503, "Minecraft")}");
+Console.WriteLine($"завершение №502: {sessionBoard.TryFinish(502)}");
+Console.WriteLine($"завершение №503: {sessionBoard.TryFinish(503)}");
+Console.WriteLine($"повторное завершение №502: {sessionBoard.TryFinish(502)}");
+Console.WriteLine($"завершение отменённой №501: {sessionBoard.TryFinish(501)}");
 
-Console.WriteLine($"завершение сессии: {playthrough.TryFinish()}");
-Console.WriteLine($"часы в Witcher 3 после завершения: {witcher.PlayHours}");
-
-Console.WriteLine($"повторное завершение: {playthrough.TryFinish()}");
-Console.WriteLine($"часы после повтора: {witcher.PlayHours}");
-
-Game? foundWitcher = library.FindGameByTitle(" wItChEr 3 ");
-if (foundWitcher != null) {
-    Console.WriteLine($"часы у Witcher 3 из каталога: {foundWitcher.PlayHours}");
+Console.WriteLine();
+foreach (PlaySession session in sessionBoard.GetSessions()) {
+    Console.WriteLine(session.GetInfo());
 }
-Console.WriteLine(playthrough.GetInfo());
+
+Console.WriteLine($"создана: {sessionBoard.CountByStatus(SessionStatus.Open)}, " +
+    $"идёт: {sessionBoard.CountByStatus(SessionStatus.Active)}, " +
+    $"завершена: {sessionBoard.CountByStatus(SessionStatus.Finished)}, " +
+    $"отменена: {sessionBoard.CountByStatus(SessionStatus.Cancelled)}");
+
+PlaySession? witcherNow = sessionBoard.FindActiveSession("The Witcher 3");
+if (witcherNow != null) {
+    Console.WriteLine($"The Witcher 3 сейчас: №{witcherNow.Id} «{witcherNow.Title}»");
+} else {
+    Console.WriteLine("The Witcher 3 сейчас: свободна");
+}
+
+PlaySession? minecraftNow = sessionBoard.FindActiveSession("Minecraft");
+if (minecraftNow != null) {
+    Console.WriteLine($"Minecraft сейчас: №{minecraftNow.Id} «{minecraftNow.Title}»");
+} else {
+    Console.WriteLine("Minecraft сейчас: свободна");
+}
+
+Console.WriteLine();
+Console.WriteLine(witcher.GetInfo());
+
